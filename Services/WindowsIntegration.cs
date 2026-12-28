@@ -12,7 +12,7 @@ public static class WindowsIntegration
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string AppRegName = "StudioAmpPRO10";
 
-    public static string ExePath => Path.Combine(AppContext.BaseDirectory, "StudioAmpEQ.exe");
+    public static string ExePath => Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "StudioAmpEQ.exe");
 
     public static string StartMenuShortcutPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.Programs),

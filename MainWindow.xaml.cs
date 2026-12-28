@@ -23,6 +23,7 @@ public partial class MainWindow : Window
     private readonly EqualizerApoBridge _apo = new();
     private readonly WasapiLoopbackMonitor _loopback;
     private readonly StudioAudioEngine _audioEngine;
+    private readonly TrayService _tray;
     private readonly DispatcherTimer _uiTimer;
 
     private AmpPreset _currentPreset = new();
@@ -32,6 +33,7 @@ public partial class MainWindow : Window
     private bool _bypass = false;
     private int _selectedBand = 0;
     private bool _suppressEvents = true;
+    private bool _allowExit = false;
 
     private readonly float[] _specBands = new float[FftAnalyzer.BandCount];
     private readonly float[] _specPeaks = new float[FftAnalyzer.BandCount];
@@ -55,6 +57,17 @@ public partial class MainWindow : Window
 
         _loopback = new WasapiLoopbackMonitor(_fft);
         _audioEngine = new StudioAudioEngine(_dsp, _fft);
+        _tray = new TrayService();
+        _tray.RestoreRequested += () => Dispatcher.Invoke(RestoreFromTray);
+        _tray.ExitRequested += () => Dispatcher.Invoke(ExitFromTray);
+        _tray.ToggleBypassRequested += () => Dispatcher.Invoke(ToggleBypassFromTray);
+        _tray.PresetSelected += name => Dispatcher.Invoke(() => SelectPresetFromTray(name));
+        _tray.AutoStartToggled += enable => Dispatcher.Invoke(() =>
+        {
+            WindowsIntegration.SetAutoStart(enable, out string msg);
+            TxtEngineFooter.Text = msg;
+            RefreshTrayState();
+        });
 
         BuildFaderBank();
 
@@ -76,6 +89,56 @@ public partial class MainWindow : Window
         _uiTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(22) };
         _uiTimer.Tick += UiTimer_Tick;
         _uiTimer.Start();
+
+        if (App.StartMinimizedToTray)
+        {
+            ShowInTaskbar = false;
+            WindowState = WindowState.Minimized;
+            Loaded += (_, _) => Hide();
+        }
+    }
+
+    public void RestoreFromTray()
+    {
+        ShowInTaskbar = true;
+        if (!IsVisible) Show();
+        if (WindowState == WindowState.Minimized)
+            WindowState = WindowState.Normal;
+        Activate();
+        Topmost = true;
+        Topmost = false;
+        Focus();
+    }
+
+    public void ExitFromTray()
+    {
+        _allowExit = true;
+        Close();
+    }
+
+    private void ToggleBypassFromTray()
+    {
+        _bypass = !_bypass;
+        _suppressEvents = true;
+        TglEqPower.IsChecked = !_bypass;
+        TglEqPower.Content = _bypass ? "○ BYPASSED" : "● EQ ACTIVE";
+        _suppressEvents = false;
+        ApplyDspAndApo();
+    }
+
+    private void SelectPresetFromTray(string name)
+    {
+        var found = _presetManager.FindByName(name);
+        if (found == null) return;
+        _currentPreset = found.Clone();
+        RefreshPresetCombo(found.Name);
+        SyncAllUiFromPreset();
+        ApplyDspAndApo();
+    }
+
+    private void RefreshTrayState()
+    {
+        _tray.UpdateState(_presetManager.AllPresets, _currentPreset.Name, _bypass);
     }
 
     private void BuildFaderBank()
@@ -244,6 +307,7 @@ public partial class MainWindow : Window
 
         BtnDeletePreset.IsEnabled = target != null && !target.Preset.IsFactory;
         _suppressEvents = false;
+        if (_tray != null) RefreshTrayState();
     }
 
     private void SyncAllUiFromPreset()
@@ -344,6 +408,8 @@ public partial class MainWindow : Window
 
         if (_isSlotA) _slotA = _currentPreset.Clone();
         else _slotB = _currentPreset.Clone();
+
+        RefreshTrayState();
     }
 
     private void UpdateEngineStatusBadge()
@@ -751,13 +817,24 @@ public partial class MainWindow : Window
 
     private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        _uiTimer.Stop();
         _presetManager.SaveSession(new AppSessionState
         {
             LastPresetName = _currentPreset.Name,
             Bypass = _bypass,
             CurrentWorkingPreset = _currentPreset
         });
+
+        if (!_allowExit)
+        {
+            e.Cancel = true;
+            ShowInTaskbar = false;
+            Hide();
+            _tray.ShowMinimizedTipOnce();
+            return;
+        }
+
+        _uiTimer.Stop();
+        _tray.Dispose();
         _audioEngine.Dispose();
         _loopback.Dispose();
     }

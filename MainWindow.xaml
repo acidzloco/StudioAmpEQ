@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ctrl="clr-namespace:StudioAmpEQ.Controls"
         Title="StudioAmp PRO-10 — Parametric Equalizer &amp; Studio Amplifier"
+        Icon="Assets/studioamp.ico"
         Width="1200" Height="790"
         MinWidth="1060" MinHeight="710"
         WindowStartupLocation="CenterScreen"
@@ -25,7 +26,8 @@
             <DockPanel LastChildFill="True">
                 <!-- Left Brand & Rack Screw -->
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
-                    <Ellipse Width="10" Height="10" Fill="#2D3548" Stroke="#4B5672" StrokeThickness="1.2" Margin="0,0,10,0"/>
+                    <Ellipse Width="10" Height="10" Fill="#2D3548" Stroke="#4B5672" StrokeThickness="1.2" Margin="0,0,8,0"/>
+                    <Image Source="Assets/studioamp_logo.png" Width="34" Height="34" Margin="0,0,10,0" RenderOptions.BitmapScalingMode="HighQuality"/>
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="STUDIOAMP" FontSize="17" FontWeight="ExtraBold" Foreground="#F8FAFC"/>

@@ -19,7 +19,7 @@ A native Windows (.NET 10 WPF) rackmount studio amplifier & 10-band parametric e
   - Zero-latency system-wide EQ via **Equalizer APO** auto-hook (`studio_amp_eq.txt`)
   - Built-in **Live DSP Router** (route Virtual Audio Cable / Line-In -> 64-bit DSP -> Speakers)
   - Built-in **Studio Audition** (`Studio Groove`, `Pink Noise`, or local `.wav` files) to audition presets immediately
-  - One-click **Windows Start Menu shortcut** & **Auto-Start With Windows (`--minimized`)**
+  - One-click **Windows Start Menu shortcut**, **Minimize to System Tray on Close (`X`)** with dark quick-preset tray menu, **Single-Instance window restore**, custom StudioAmp app logo, and **Auto-Start With Windows (`--minimized`)**
 
 ## Quick Start
 1. Download `StudioAmpEQ.exe` from **Releases** (requires Windows 10/11 & [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)).
