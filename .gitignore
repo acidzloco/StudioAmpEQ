@@ -1,0 +1,13 @@
+bin/
+obj/
+release/
+UserData/
+.vs/
+.vscode/
+.appdata/
+.dotnet/
+.nuget/
+*.user
+*.suo
+*.pdb
+*.log

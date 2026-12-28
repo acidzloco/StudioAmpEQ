@@ -1,0 +1,295 @@
+<Window x:Class="StudioAmpEQ.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="clr-namespace:StudioAmpEQ.Controls"
+        Title="StudioAmp PRO-10 — Parametric Equalizer &amp; Studio Amplifier"
+        Width="1200" Height="790"
+        MinWidth="1060" MinHeight="710"
+        WindowStartupLocation="CenterScreen"
+        Background="#0E1015"
+        Foreground="#F1F5F9"
+        Closing="Window_Closing">
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="225"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ==================== ROW 0: RACKMOUNT AMP HEADER ==================== -->
+        <Border Grid.Row="0" Background="#141822" BorderBrush="#2B3245" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,8">
+            <DockPanel LastChildFill="True">
+                <!-- Left Brand & Rack Screw -->
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <Ellipse Width="10" Height="10" Fill="#2D3548" Stroke="#4B5672" StrokeThickness="1.2" Margin="0,0,10,0"/>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="STUDIOAMP" FontSize="17" FontWeight="ExtraBold" Foreground="#F8FAFC"/>
+                            <TextBlock Text=" PRO-10" FontSize="17" FontWeight="ExtraBold" Foreground="#F59E0B"/>
+                            <Border Background="#241B0B" BorderBrush="#B45309" BorderThickness="1" CornerRadius="3" Padding="5,1" Margin="8,2,0,2" VerticalAlignment="Center">
+                                <TextBlock Text="CLASS-A DSP" FontSize="9" FontWeight="Bold" Foreground="#FCD34D"/>
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="10-Band Parametric Mastering Equalizer &amp; Windows System Amplifier"
+                                   FontSize="10.5" Foreground="#7E8BA3"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Right Controls: Bypass, A/B, Audition, System-Wide Setup -->
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <!-- Power / EQ Active Switch -->
+                    <ToggleButton x:Name="TglEqPower" Content="● EQ ACTIVE" IsChecked="True"
+                                  Style="{StaticResource StudioToggle}" Margin="0,0,8,0" Click="TglEqPower_Click"
+                                  ToolTip="Toggle EQ processing ON / BYPASS for instant comparison"/>
+
+                    <!-- A / B Snapshot Comparison -->
+                    <Border Background="#10131B" BorderBrush="#293042" BorderThickness="1" CornerRadius="4" Padding="3" Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <ToggleButton x:Name="TglSlotA" Content="A" Width="28" Padding="4,3" IsChecked="True"
+                                          Style="{StaticResource StudioToggle}" Click="TglSlotA_Click" ToolTip="Switch to Studio Snapshot A"/>
+                            <ToggleButton x:Name="TglSlotB" Content="B" Width="28" Padding="4,3" Margin="3,0,0,0"
+                                          Style="{StaticResource StudioToggle}" Click="TglSlotB_Click" ToolTip="Switch to Studio Snapshot B"/>
+                            <Button Content="A→B" Padding="6,3" Margin="4,0,0,0" FontSize="10.5"
+                                    Style="{StaticResource StudioButton}" Click="BtnCopyAB_Click" ToolTip="Copy current settings to the other A/B slot"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Built-in Audition Player (Hear EQ immediately!) -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                        <TextBlock Text="AUDITION:" FontSize="10" FontWeight="Bold" Foreground="#8A94A8" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <ComboBox x:Name="CmbAudition" Width="132" Style="{StaticResource StudioComboBox}" SelectionChanged="CmbAudition_SelectionChanged"
+                                  ToolTip="Play built-in studio test track, pink noise, or a WAV file directly through the live EQ DSP">
+                            <ComboBoxItem Content="Off (Monitor PC)" IsSelected="True"/>
+                            <ComboBoxItem Content="▶ Studio Groove"/>
+                            <ComboBoxItem Content="▶ Pink Noise"/>
+                            <ComboBoxItem Content="▶ Load WAV File..."/>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <!-- System-Wide Engine Status Button -->
+                    <Button x:Name="BtnSystemSetup" Style="{StaticResource AmberButton}" Click="BtnSystemSetup_Click"
+                            ToolTip="Configure System-Wide Equalizer APO or Live DSP Audio Router">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="EngineStatusLed" Width="8" Height="8" Fill="#F59E0B" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="EngineStatusBtnText" Text="SYSTEM-WIDE SETUP" FontSize="11" FontWeight="Bold"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Ellipse Width="10" Height="10" Fill="#2D3548" Stroke="#4B5672" StrokeThickness="1.2" Margin="10,0,0,0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ==================== ROW 1: PRESET BANK BAR ==================== -->
+        <Border Grid.Row="1" Background="#151821" BorderBrush="#283044" BorderThickness="1" CornerRadius="6" Padding="10,7" Margin="0,0,0,8">
+            <DockPanel LastChildFill="True">
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <TextBlock Text="PRESET BANK" FontSize="10.5" FontWeight="Bold" Foreground="#F59E0B" VerticalAlignment="Center" Margin="2,0,8,0"/>
+                    <ComboBox x:Name="CmbPresets" Width="265" Style="{StaticResource StudioComboBox}" SelectionChanged="CmbPresets_SelectionChanged"/>
+                    <Button Content="Save" Style="{StaticResource AmberButton}" Margin="8,0,0,0" Click="BtnSavePreset_Click" ToolTip="Save changes to current custom preset (or Save As if factory)"/>
+                    <Button Content="Save As..." Style="{StaticResource StudioButton}" Margin="6,0,0,0" Click="BtnSaveAsPreset_Click" ToolTip="Save current EQ &amp; amp knobs as a new custom preset"/>
+                    <Button x:Name="BtnDeletePreset" Content="Delete" Style="{StaticResource StudioButton}" Margin="6,0,0,0" Click="BtnDeletePreset_Click" ToolTip="Delete selected custom preset"/>
+                    <Button Content="Flat 0dB" Style="{StaticResource StudioButton}" Margin="6,0,0,0" Click="BtnResetFlat_Click" ToolTip="Reset all 10 bands and tone knobs to flat 0 dB"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <Button Content="Import JSON" Style="{StaticResource StudioButton}" Margin="6,0,0,0" Click="BtnImportPreset_Click"/>
+                    <Button Content="Export JSON" Style="{StaticResource StudioButton}" Margin="6,0,0,0" Click="BtnExportPreset_Click"/>
+                    <Button Content="Export APO .txt" Style="{StaticResource StudioButton}" Margin="6,0,0,0" Click="BtnExportApo_Click" ToolTip="Export current EQ curve as Equalizer APO config file"/>
+                </StackPanel>
+
+                <TextBlock x:Name="TxtPresetDesc" VerticalAlignment="Center" Margin="14,0,8,0"
+                           FontSize="11.5" Foreground="#94A3B8" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
+
+        <!-- ==================== ROW 2: SPECTRUM ANALYZER + DUAL ANALOG VU METERS ==================== -->
+        <Grid Grid.Row="2" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="235"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Interactive Parametric Curve + Live 64-Band FFT -->
+            <ctrl:SpectrumCurveControl x:Name="SpectrumCurve" Grid.Column="0"/>
+
+            <!-- Dual Studio Analog VU Meters (L / R) -->
+            <Border Grid.Column="2" Background="#141822" BorderBrush="#283044" BorderThickness="1" CornerRadius="6" Padding="8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="6"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <ctrl:VuMeterControl x:Name="VuLeft" Grid.Row="0" ChannelLabel="L"/>
+                    <ctrl:VuMeterControl x:Name="VuRight" Grid.Row="2" ChannelLabel="R"/>
+
+                    <DockPanel Grid.Row="3" Margin="2,6,2,0">
+                        <TextBlock Text="HEADROOM" FontSize="9.5" FontWeight="Bold" Foreground="#8A94A8" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxtEffectivePreamp" HorizontalAlignment="Right" Text="0.0 dB"
+                                   FontFamily="Consolas" FontSize="11" FontWeight="Bold" Foreground="#38BDF8"/>
+                    </DockPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ==================== ROW 3: PARAMETRIC BAND DETAIL INSPECTOR ==================== -->
+        <Border Grid.Row="3" Background="#151923" BorderBrush="#2A3248" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="185"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="125"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Band Title -->
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock x:Name="TxtSelectedBandTitle" Text="BAND 1 — SUB BASS" FontSize="12" FontWeight="Bold" Foreground="#F59E0B"/>
+                    <TextBlock Text="Parametric Fine-Tune Detail" FontSize="10" Foreground="#7E8BA3"/>
+                </StackPanel>
+
+                <!-- Band Enable Toggle -->
+                <ToggleButton x:Name="TglBandEnabled" Grid.Column="1" Content="ON" Width="46" Margin="0,0,10,0"
+                              Style="{StaticResource StudioToggle}" Click="TglBandEnabled_Click"/>
+
+                <!-- Filter Type -->
+                <StackPanel Grid.Column="2" Margin="0,0,12,0">
+                    <TextBlock Text="FILTER TYPE" FontSize="9" FontWeight="Bold" Foreground="#8A94A8" Margin="0,0,0,2"/>
+                    <ComboBox x:Name="CmbFilterType" Style="{StaticResource StudioComboBox}" SelectionChanged="CmbFilterType_SelectionChanged">
+                        <ComboBoxItem Content="Peaking (PK)"/>
+                        <ComboBoxItem Content="Low Shelf (LS)"/>
+                        <ComboBoxItem Content="High Shelf (HS)"/>
+                        <ComboBoxItem Content="High Pass (HP)"/>
+                        <ComboBoxItem Content="Low Pass (LP)"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- Frequency (Log Slider) -->
+                <StackPanel Grid.Column="3" Margin="0,0,14,0">
+                    <DockPanel>
+                        <TextBlock Text="FREQUENCY" FontSize="9" FontWeight="Bold" Foreground="#8A94A8"/>
+                        <TextBlock x:Name="TxtDetailFreq" HorizontalAlignment="Right" Text="31 Hz" FontFamily="Consolas" FontSize="11" FontWeight="Bold" Foreground="#38BDF8"/>
+                    </DockPanel>
+                    <Slider x:Name="SldDetailFreq" Minimum="0" Maximum="1000" Style="{StaticResource StudioHorizontalSlider}" ValueChanged="SldDetailFreq_ValueChanged"/>
+                </StackPanel>
+
+                <!-- Gain Slider -->
+                <StackPanel Grid.Column="4" Margin="0,0,14,0">
+                    <DockPanel>
+                        <TextBlock Text="GAIN" FontSize="9" FontWeight="Bold" Foreground="#8A94A8"/>
+                        <TextBlock x:Name="TxtDetailGain" HorizontalAlignment="Right" Text="0.0 dB" FontFamily="Consolas" FontSize="11" FontWeight="Bold" Foreground="#FCD34D"/>
+                    </DockPanel>
+                    <Slider x:Name="SldDetailGain" Minimum="-15" Maximum="15" Style="{StaticResource StudioHorizontalSlider}" ValueChanged="SldDetailGain_ValueChanged"/>
+                </StackPanel>
+
+                <!-- Q Bandwidth Slider -->
+                <StackPanel Grid.Column="5" Margin="0,0,14,0">
+                    <DockPanel>
+                        <TextBlock Text="Q-FACTOR (WIDTH)" FontSize="9" FontWeight="Bold" Foreground="#8A94A8"/>
+                        <TextBlock x:Name="TxtDetailQ" HorizontalAlignment="Right" Text="1.41" FontFamily="Consolas" FontSize="11" FontWeight="Bold" Foreground="#34D399"/>
+                    </DockPanel>
+                    <Slider x:Name="SldDetailQ" Minimum="0.3" Maximum="10.0" Style="{StaticResource StudioHorizontalSlider}" ValueChanged="SldDetailQ_ValueChanged"/>
+                </StackPanel>
+
+                <!-- Reset Single Band -->
+                <Button Grid.Column="6" Content="Reset Band" VerticalAlignment="Center" Style="{StaticResource StudioButton}" Click="BtnResetBand_Click"/>
+            </Grid>
+        </Border>
+
+        <!-- ==================== ROW 4: 10-BAND FADER BANK + STUDIO AMP KNOB STAGE ==================== -->
+        <Grid Grid.Row="4" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="295"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 10-Band Precision Studio Fader Bank -->
+            <Border Grid.Column="0" Background="#141822" BorderBrush="#283044" BorderThickness="1" CornerRadius="6" Padding="10,8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0" Margin="2,0,2,6">
+                        <TextBlock Text="10-BAND PARAMETRIC GRAPHIC EQUALIZER" FontSize="10.5" FontWeight="Bold" Foreground="#94A3B8"/>
+                        <TextBlock HorizontalAlignment="Right" Text="Click band to detail-edit • Double-click fader to zero" FontSize="10" Foreground="#64748B"/>
+                    </DockPanel>
+
+                    <UniformGrid x:Name="FaderBankGrid" Grid.Row="1" Columns="10" Rows="1"/>
+                </Grid>
+            </Border>
+
+            <!-- Studio Amplifier Analog Stage (Rotary Knobs) -->
+            <Border Grid.Column="2" Background="#141822" BorderBrush="#283044" BorderThickness="1" CornerRadius="6" Padding="12,8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                        <TextBlock Text="STUDIO AMP STAGE" FontSize="10.5" FontWeight="Bold" Foreground="#F59E0B"/>
+                        <TextBlock HorizontalAlignment="Right" Text="ANALOG TONE" FontSize="9.5" Foreground="#64748B"/>
+                    </DockPanel>
+
+                    <!-- Row 1 Knobs: Preamp, Bass, Treble -->
+                    <UniformGrid Grid.Row="1" Columns="3" VerticalAlignment="Center">
+                        <ctrl:RotaryKnobControl x:Name="KnobPreamp" Label="PREAMP" Minimum="-12" Maximum="12" DefaultValue="0" UnitSuffix=" dB"
+                                                AccentColor="#38BDF8" IsBipolar="True" ValueChanged="AmpKnob_ValueChanged"/>
+                        <ctrl:RotaryKnobControl x:Name="KnobBass" Label="BASS" Minimum="-10" Maximum="10" DefaultValue="0" UnitSuffix=" dB"
+                                                AccentColor="#F59E0B" IsBipolar="True" ValueChanged="AmpKnob_ValueChanged"/>
+                        <ctrl:RotaryKnobControl x:Name="KnobTreble" Label="TREBLE" Minimum="-10" Maximum="10" DefaultValue="0" UnitSuffix=" dB"
+                                                AccentColor="#F59E0B" IsBipolar="True" ValueChanged="AmpKnob_ValueChanged"/>
+                    </UniformGrid>
+
+                    <!-- Row 2 Knobs: Tube Warmth, Stereo Width -->
+                    <UniformGrid Grid.Row="2" Columns="2" VerticalAlignment="Center" Margin="18,0">
+                        <ctrl:RotaryKnobControl x:Name="KnobWarmth" Label="TUBE WARMTH" Minimum="0" Maximum="100" DefaultValue="0" UnitSuffix="%"
+                                                AccentColor="#FB923C" IsBipolar="False" ValueChanged="AmpKnob_ValueChanged"/>
+                        <ctrl:RotaryKnobControl x:Name="KnobWidth" Label="STEREO WIDTH" Minimum="0" Maximum="180" DefaultValue="100" UnitSuffix="%"
+                                                AccentColor="#10B981" IsBipolar="True" ValueChanged="AmpKnob_ValueChanged"/>
+                    </UniformGrid>
+
+                    <!-- Bottom Safety / Mastering Toggles -->
+                    <UniformGrid Grid.Row="3" Columns="2" Margin="0,6,0,0">
+                        <ToggleButton x:Name="TglAutoGain" Content="AUTO-HEADROOM" Margin="0,0,4,0" FontSize="10"
+                                      Style="{StaticResource StudioToggle}" Click="AmpToggle_Click"
+                                      ToolTip="Automatically lowers Preamp when boosting EQ bands to prevent digital clipping"/>
+                        <ToggleButton x:Name="TglLimiter" Content="LIMITER ON" Margin="4,0,0,0" FontSize="10" IsChecked="True"
+                                      Style="{StaticResource StudioToggle}" Click="AmpToggle_Click"
+                                      ToolTip="Soft-knee studio limiter (-0.3 dBFS ceiling) in Live DSP / Audition mode"/>
+                    </UniformGrid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ==================== ROW 5: FOOTER STATUS BAR ==================== -->
+        <Border Grid.Row="5" Background="#12151E" BorderBrush="#23293A" BorderThickness="1" CornerRadius="4" Padding="10,5">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                    <TextBlock Text="OUTPUT: " FontSize="10.5" FontWeight="Bold" Foreground="#64748B"/>
+                    <TextBlock x:Name="TxtDeviceStatus" Text="Detecting Windows Audio..." FontSize="10.5" Foreground="#CBD5E1"/>
+                    <TextBlock Text="   |   " FontSize="10.5" Foreground="#334155"/>
+                    <TextBlock x:Name="TxtEngineFooter" Text="Engine Ready" FontSize="10.5" Foreground="#38BDF8"/>
+                </StackPanel>
+                <TextBlock HorizontalAlignment="Right" FontSize="10" Foreground="#64748B"
+                           Text="Drag curve nodes: Freq/Gain • Mouse Wheel on node: Q • Double-click knob/fader: Reset"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

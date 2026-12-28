@@ -1,0 +1,108 @@
+<Window x:Class="StudioAmpEQ.SystemSetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="System-Wide Audio &amp; Live DSP Router"
+        Width="660" Height="610"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#0E1015"
+        Foreground="#F1F5F9">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock Text="SYSTEM-WIDE WINDOWS AUDIO ENGINE" FontSize="16" FontWeight="Bold" Foreground="#F59E0B"/>
+            <TextBlock Text="Pilih cara StudioAmp PRO-10 proses semua bunyi Windows (Spotify, YouTube, Game, Browser)."
+                       FontSize="12" Foreground="#94A3B8" Margin="0,3,0,0"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1">
+            <!-- Section 1: Equalizer APO (Recommended Zero-Latency) -->
+            <Border Background="#151821" BorderBrush="#2A3042" BorderThickness="1" CornerRadius="6" Padding="14" Margin="0,0,0,12">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <TextBlock Text="1. Equalizer APO Engine (Recommended • 0ms Latency)" FontSize="13" FontWeight="Bold" Foreground="#38BDF8"/>
+                        <Border x:Name="ApoBadge" HorizontalAlignment="Right" Padding="8,2" CornerRadius="10" Background="#2A1E0A" BorderBrush="#F59E0B" BorderThickness="1">
+                            <TextBlock x:Name="ApoBadgeText" Text="CHECKING..." FontSize="10.5" FontWeight="Bold" Foreground="#FCD34D"/>
+                        </Border>
+                    </DockPanel>
+
+                    <TextBlock x:Name="ApoStatusDetail" TextWrapping="Wrap" FontSize="11.5" Foreground="#CBD5E1" Margin="0,0,0,10"
+                               Text="Equalizer APO adalah enjin audio open-source rasmi Windows supaya StudioAmp boleh EQ semua bunyi Windows secara terus tanpa delay."/>
+
+                    <TextBlock FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,10"
+                               Text="Langkah sekali sahaja: 1) Install Equalizer APO &amp; tick Speaker/Headphone anda di Configurator, 2) Klik 'Connect APO' di bawah. Lepas tu semua slider &amp; preset terus efek live!"/>
+
+                    <WrapPanel>
+                        <Button Content="Download Equalizer APO" Style="{StaticResource AmberButton}" Margin="0,0,8,6" Click="BtnDownloadApo_Click"/>
+                        <Button Content="Connect APO (Auto-Hook)" Style="{StaticResource StudioButton}" Margin="0,0,8,6" Click="BtnConnectApo_Click"/>
+                        <Button Content="Grant Access (Admin)" Style="{StaticResource StudioButton}" Margin="0,0,8,6" Click="BtnGrantPerm_Click"/>
+                        <Button Content="Open APO Configurator" Style="{StaticResource StudioButton}" Margin="0,0,8,6" Click="BtnOpenConfigurator_Click"/>
+                        <Button Content="Refresh Status" Style="{StaticResource StudioButton}" Margin="0,0,0,6" Click="BtnRefreshApo_Click"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Section 2: Direct Live DSP Router (VB-Cable / Line-In) -->
+            <Border Background="#151821" BorderBrush="#2A3042" BorderThickness="1" CornerRadius="6" Padding="14">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <TextBlock Text="2. Built-in 64-bit Live DSP Router (Virtual Cable / Line-In)" FontSize="13" FontWeight="Bold" Foreground="#10B981"/>
+                        <TextBlock x:Name="RouterStateText" HorizontalAlignment="Right" Text="STOPPED" FontSize="11" FontWeight="Bold" Foreground="#64748B"/>
+                    </DockPanel>
+
+                    <TextBlock FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,10"
+                               Text="Atau guna Virtual Audio Cable (contoh VB-Cable) / Mic / Guitar Line-In terus melalui enjin DSP 64-bit StudioAmp (termasuk analog Tube Warmth sebenar &amp; Limiter)."/>
+
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="125"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="8"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Input / Capture:" VerticalAlignment="Center" FontSize="12" Foreground="#CBD5E1"/>
+                        <ComboBox x:Name="CmbInputDevice" Grid.Row="0" Grid.Column="1" Style="{StaticResource StudioComboBox}"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Output / Speaker:" VerticalAlignment="Center" FontSize="12" Foreground="#CBD5E1"/>
+                        <ComboBox x:Name="CmbOutputDevice" Grid.Row="2" Grid.Column="1" Style="{StaticResource StudioComboBox}"/>
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="BtnStartRouter" Content="Start Live DSP Routing" Style="{StaticResource AmberButton}" Margin="0,0,8,0" Click="BtnStartRouter_Click"/>
+                        <Button x:Name="BtnStopRouter" Content="Stop Routing" Style="{StaticResource StudioButton}" Margin="0,0,8,0" Click="BtnStopRouter_Click"/>
+                        <Button Content="Reload Devices" Style="{StaticResource StudioButton}" Click="BtnReloadDevices_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Section 3: Windows Start Menu & Auto-Start -->
+            <Border Background="#151821" BorderBrush="#2A3042" BorderThickness="1" CornerRadius="6" Padding="14" Margin="0,12,0,0">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <TextBlock Text="3. Windows Start Menu &amp; Auto-Start" FontSize="13" FontWeight="Bold" Foreground="#F59E0B"/>
+                        <TextBlock x:Name="StartupStateText" HorizontalAlignment="Right" Text="MANUAL" FontSize="11" FontWeight="Bold" Foreground="#64748B"/>
+                    </DockPanel>
+                    <WrapPanel>
+                        <ToggleButton x:Name="TglAutoStart" Content="Auto-Start With Windows" Style="{StaticResource StudioToggle}" Margin="0,0,8,4" Click="TglAutoStart_Click"/>
+                        <Button Content="Pin / Add to Start Menu" Style="{StaticResource AmberButton}" Margin="0,0,8,4" Click="BtnAddStartMenu_Click"/>
+                        <Button Content="Create Desktop Shortcut" Style="{StaticResource StudioButton}" Margin="0,0,0,4" Click="BtnAddDesktop_Click"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <DockPanel Grid.Row="2" Margin="0,12,0,0">
+            <TextBlock x:Name="TxtFeedback" VerticalAlignment="Center" FontSize="11.5" Foreground="#38BDF8" TextWrapping="Wrap" MaxWidth="480"/>
+            <Button Content="Close" Style="{StaticResource StudioButton}" HorizontalAlignment="Right" Width="90" Click="BtnClose_Click"/>
+        </DockPanel>
+    </Grid>
+</Window>
